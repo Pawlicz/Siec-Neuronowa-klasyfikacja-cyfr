@@ -8,7 +8,7 @@ class Sigmoid():
         np.clip(s, -500, 500, out=s)
         return 1/(1 + np.exp(-s))
 
-    def backward(self, s):
+    def derivative(self, s):
         sig = self.forward(s)
         return sig * (1 - sig)
 
@@ -17,7 +17,7 @@ class ReLu():
     def forward(self, s):
         return np.maximum(0, s)
 
-    def backward(self, s):
+    def derivative(self, s):
         return np.where(s > 0, 1, 0)
 
 
@@ -64,10 +64,42 @@ class MLP():
         L = -np.log(y_pred[range(size), y_true] + 1e-8)
         return np.sum(L) / size
 
-    # back propagation here
+    # back propagation
+    # Stochastic Gradient Descend
+    def SGD(self, X, y, eras):
+        X_size = X.shape[0]
+        for era in eras:
+            randomize = np.random.permutation(X_size)
+            X, y = X[randomize], y[randomize]
+
+            for start in range(0, X_size, self.batch_size):
+                X_batch = X[start:start + self.batch_size]
+                y_batch = y[start:start + self.batch_size]
+                n = X_batch.shape[0]
+
+                y_prediction = self.forward(X_batch)
+                y_answers = one_hot_encoding(y_prediction.shape[1], y_batch)
+
+                delta = y_prediction - y_answers
+                loss_func = delta / n
+
+                for i in reversed(range(len(self.weights))):
+                    layer_input = self.activation[i - 1] if i > 0 else X_batch
+
+                    dW = layer_input.T @ loss_func
+                    dB = np.sum(loss_func, axis=0)  # średnia z batchy
+
+                    if i > 0:
+                        loss_func = loss_func @ self.weights[i].T
+                        loss_func *= self.activation_fun.derivative(
+                            self.pre_activation[i-1]
+                        )
+
+                    self.weights[i] -= self.learning_rate * dW
+                    self.biases[i] -= self.learning_rate * dB
 
 
-def one_hot_encoding(labels, num_classes):
+def one_hot_encoding(num_classes, labels):
     return np.eye(num_classes)[labels]
 
 
