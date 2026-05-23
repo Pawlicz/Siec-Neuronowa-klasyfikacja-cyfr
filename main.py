@@ -1,6 +1,7 @@
 from sklearn import datasets
 from sklearn.model_selection import train_test_split
 import numpy as np
+from wykresy import plot_learning_curves
 
 
 class Sigmoid():
@@ -66,9 +67,10 @@ class MLP():
 
     # back propagation
     # Stochastic Gradient Descend
-    def SGD(self, X, y, eras):
+    def SGD(self, X, y, eras, X_val=None, y_val=None):
         X_size = X.shape[0]
         history = {'loss': [], 'acc': []}
+        history_val = {'loss': [], 'acc': []}
         for era in range(eras):
             era_loss = 0.0
             batch_count = 0
@@ -105,9 +107,14 @@ class MLP():
                     self.weights[i] -= self.learning_rate * dW
                     self.biases[i] -= self.learning_rate * dB
 
-        history['loss'].append(era_loss / batch_count)
-        history['acc'].append(self.accuracy(X, y))
-        return history
+            history['loss'].append(era_loss / batch_count)
+            history['acc'].append(self.accuracy(X, y))
+
+            if X_val is not None and y_val is not None:
+                val_results = self.validate(X_val, y_val)
+                history_val['loss'].append(val_results['loss'])
+                history_val['acc'].append(val_results['acc'])
+        return history, history_val
 
     def predict(self, X):
         return np.argmax(self.forward(X), axis=1)
@@ -130,7 +137,7 @@ def get_data():
 
 
 def clear_data(data):
-    return data.data, data.target
+    return data.data / 16.0, data.target
 
 
 def train_validate_test_split(data, target, test_size, validate_size):
@@ -143,8 +150,33 @@ def train_validate_test_split(data, target, test_size, validate_size):
     return X_train, Y_train, X_validate, Y_validate, X_test, Y_test
 
 
+def run_experiment(hidden_layers, activation, lr, batch_size,
+                   X_train, y_train, X_val, y_val, eras=100):
+    model = MLP(
+        input_size=64,
+        hidden_layer_sizes=hidden_layers,
+        output_size=10,
+        activation_fun=activation,
+        learning_rate=lr,
+        batch_size=batch_size,
+    )
+    history, hisotry_val = model.SGD(X_train, y_train, eras,
+                                     X_val, y_val)
+    return model, history, hisotry_val
+
+
 def main():
     data, target = clear_data(get_data())
+    X_train, Y_train, X_val, Y_val, X_test, Y_test = train_validate_test_split(
+        data, target, 0.2, 0.25
+    )
+    model, history, history_val = run_experiment(
+        [64, 64], Sigmoid(), 0.5, 16,    # layers, function, lerning_r, batch
+        X_train, Y_train, X_val, Y_val
+    )
+    test_acc = model.accuracy(X_test, Y_test)
+    print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
+    plot_learning_curves(history, history_val, './pierwszy_wykres.png')
 
 
 if __name__ == "__main__":
