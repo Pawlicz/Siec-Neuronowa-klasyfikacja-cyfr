@@ -196,6 +196,22 @@ def experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test):
                                    'Architektury ReLu')
 
 
+def experiment_learn_rate(X_train, Y_train, X_val, Y_val, X_test, Y_test):
+    experiments = []
+    print('Learning rate experiment')
+    for learning_rate in [0.05, 0.3, 0.5, 0.6]:
+        model, history, history_val = run_experiment(
+            [64, 32], ReLu(), learning_rate, 16,
+            X_train, Y_train, X_val, Y_val
+        )
+        experiments.append({'label': f"{learning_rate}",
+                            'train': history, 'val': history_val})
+        test_acc = model.accuracy(X_test, Y_test)
+        print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
+        plot_multi_learning_curves(experiments, 'Learning_rate.png',
+                                   'Learning Rate')
+
+
 def main():
     data, target = clear_data(get_data())
     X_train, Y_train, X_val, Y_val, X_test, Y_test = train_validate_test_split(
@@ -211,7 +227,8 @@ def main():
                          f"Accuracy on Test set: {test_acc:.4f}")
 
     # learn_rate, batch, architecture
-    experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test)
+    # experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test)
+    experiment_learn_rate(X_train, Y_train, X_val, Y_val, X_test, Y_test)
 
 
 if __name__ == "__main__":
