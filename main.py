@@ -1,7 +1,7 @@
 from sklearn import datasets
 from sklearn.model_selection import train_test_split
 import numpy as np
-from wykresy import plot_learning_curves
+from wykresy import plot_learning_curves, plot_multi_learning_curves
 
 
 class Sigmoid():
@@ -140,7 +140,7 @@ def clear_data(data):
     return data.data / 16.0, data.target
 
 
-def train_validate_test_split(data, target, test_size, validate_size):
+def train_validate_test_split(data, target, test_size=0.2, validate_size=0.25):
     X_train, X_test, Y_train, Y_test = train_test_split(
         data, target, test_size=test_size, stratify=target
     )
@@ -165,6 +165,37 @@ def run_experiment(hidden_layers, activation, lr, batch_size,
     return model, history, hisotry_val
 
 
+def experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test):
+    experiments_sig = []
+    experiments_relu = []
+    print("Sigmoida experiment")
+    for layers in [[64, 64], [128, 64], [128, 32], [64, 32], [64, 16]]:
+        model, history, history_val = run_experiment(
+            layers, Sigmoid(), 0.5, 16,    # layers, function, lerning_r, batch
+            X_train, Y_train, X_val, Y_val
+        )
+        experiments_sig.append({'label': f"{layers[0]}-{layers[1]}-Sig",
+                                'train': history, 'val': history_val})
+        test_acc = model.accuracy(X_test, Y_test)
+        print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
+
+    print("ReLu experiment")
+    for layers in [[64, 64], [128, 64], [128, 32], [64, 32]]:
+        model, history, history_val = run_experiment(
+            layers, ReLu(), 0.5, 16,    # layers, function, lerning_r, batch
+            X_train, Y_train, X_val, Y_val
+        )
+        experiments_relu.append({'label': f"{layers[0]}-{layers[1]}-ReLu",
+                                'train': history, 'val': history_val})
+        test_acc = model.accuracy(X_test, Y_test)
+        print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
+
+        plot_multi_learning_curves(experiments_sig, 'Architektury_sigmoid.png',
+                                   'Architektury Sigmoid')
+        plot_multi_learning_curves(experiments_relu, 'Architektury_ReLu.png',
+                                   'Architektury ReLu')
+
+
 def main():
     data, target = clear_data(get_data())
     X_train, Y_train, X_val, Y_val, X_test, Y_test = train_validate_test_split(
@@ -176,7 +207,11 @@ def main():
     )
     test_acc = model.accuracy(X_test, Y_test)
     print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
-    plot_learning_curves(history, history_val, './pierwszy_wykres.png')
+    plot_learning_curves(history, history_val, './pierwszy_wykres.png',
+                         f"Accuracy on Test set: {test_acc:.4f}")
+
+    # learn_rate, batch, architecture
+    experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test)
 
 
 if __name__ == "__main__":

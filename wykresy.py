@@ -25,11 +25,12 @@ def plot_learning_curves(train_history, val_history, filename, title=''):
     # --- Loss ---
     axes[0].plot(epochs, train_history['loss'], label='train')
     axes[0].plot(epochs, val_history['loss'],   label='val', linestyle='--')
-    axes[0].set_title('Loss (cross-entropy)')
+    axes[0].set_title('Loss/uncertainty')
     axes[0].set_xlabel('Epoka')
     axes[0].set_ylabel('Loss')
     axes[0].legend()
     axes[0].grid(True)
+    axes[0].set_ylim(0, 2)
 
     # --- Accuracy ---
     axes[1].plot(epochs, train_history['acc'], label='train')
@@ -81,11 +82,12 @@ def plot_multi_learning_curves(experiments, filename, title=''):
         axes[1].plot(epochs, exp['train']['acc'],  label=f'{label} train')
         axes[1].plot(epochs, exp['val']['acc'],    label=f'{label} val', linestyle='--')
 
-    axes[0].set_title('Loss (cross-entropy)')
+    axes[0].set_title('Loss/uncertainty')
     axes[0].set_xlabel('Epoka')
     axes[0].set_ylabel('Loss')
     axes[0].legend(fontsize=8)
     axes[0].grid(True)
+    axes[0].set_ylim(0, 2)
 
     axes[1].set_title('Accuracy')
     axes[1].set_xlabel('Epoka')
