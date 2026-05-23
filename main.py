@@ -68,7 +68,11 @@ class MLP():
     # Stochastic Gradient Descend
     def SGD(self, X, y, eras):
         X_size = X.shape[0]
-        for era in eras:
+        history = {'loss': [], 'acc': []}
+        for era in range(eras):
+            era_loss = 0.0
+            batch_count = 0
+
             randomize = np.random.permutation(X_size)
             X, y = X[randomize], y[randomize]
 
@@ -80,8 +84,11 @@ class MLP():
                 y_prediction = self.forward(X_batch)
                 y_answers = one_hot_encoding(y_prediction.shape[1], y_batch)
 
-                delta = y_prediction - y_answers
-                loss_func = delta / n
+                era_loss += self.cross_entropy(y_batch, y_prediction)
+                batch_count += 1
+
+                loss_func = y_prediction - y_answers
+                loss_func /= n
 
                 for i in reversed(range(len(self.weights))):
                     layer_input = self.activation[i - 1] if i > 0 else X_batch
@@ -97,6 +104,21 @@ class MLP():
 
                     self.weights[i] -= self.learning_rate * dW
                     self.biases[i] -= self.learning_rate * dB
+
+        history['loss'].append(era_loss / batch_count)
+        history['acc'].append(self.accuracy(X, y))
+        return history
+
+    def predict(self, X):
+        return np.argmax(self.forward(X), axis=1)
+
+    def accuracy(self, X, y):
+        return np.mean(self.predict(X) == y)
+
+    def validate(self, X, y):
+        loss = self.cross_entropy(y, self.forward(X))
+        accuracy = self.accuracy(X, y)
+        return {'loss': loss, 'acc': accuracy}
 
 
 def one_hot_encoding(num_classes, labels):
