@@ -2,6 +2,7 @@ from sklearn import datasets
 from sklearn.model_selection import train_test_split
 import numpy as np
 from wykresy import plot_learning_curves, plot_multi_learning_curves
+from wykresy import plot_confusion_matrix
 
 
 class Sigmoid():
@@ -234,19 +235,21 @@ def main():
         data, target, 0.2, 0.25
     )
     model, history, history_val = run_experiment(
-        [64, 64], Sigmoid(), 0.5, 16,    # layers, function, lerning_r, batch
+        [64, 32], ReLu(), 0.4, 32,    # layers, function, lerning_r, batch
         X_train, Y_train, X_val, Y_val
     )
     test_acc = model.accuracy(X_test, Y_test)
     print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
     plot_learning_curves(history, history_val, './pierwszy_wykres.png',
                          f"Accuracy on Test set: {test_acc:.4f}")
+    plot_confusion_matrix(Y_test, model.predict(X_test),
+                          'Best_consfusin_matrix.png')
 
     # learn_rate, batch, architecture
 
     # experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test)
     # experiment_learn_rate(X_train, Y_train, X_val, Y_val, X_test, Y_test)
-    experiment_batch_size(X_train, Y_train, X_val, Y_val, X_test, Y_test)
+    # experiment_batch_size(X_train, Y_train, X_val, Y_val, X_test, Y_test)
 
 
 if __name__ == "__main__":
