@@ -212,6 +212,22 @@ def experiment_learn_rate(X_train, Y_train, X_val, Y_val, X_test, Y_test):
                                    'Learning Rate')
 
 
+def experiment_batch_size(X_train, Y_train, X_val, Y_val, X_test, Y_test):
+    experiments = []
+    print('Batch size experiment')
+    for batch_size in [6, 7, 16, 32, 128, 256]:
+        model, history, history_val = run_experiment(
+            [64, 32], ReLu(), 0.4, batch_size,
+            X_train, Y_train, X_val, Y_val
+        )
+        experiments.append({'label': f"{batch_size}",
+                            'train': history, 'val': history_val})
+        test_acc = model.accuracy(X_test, Y_test)
+        print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
+        plot_multi_learning_curves(experiments, 'Batch_size.png',
+                                   'Batch size')
+
+
 def main():
     data, target = clear_data(get_data())
     X_train, Y_train, X_val, Y_val, X_test, Y_test = train_validate_test_split(
@@ -227,8 +243,10 @@ def main():
                          f"Accuracy on Test set: {test_acc:.4f}")
 
     # learn_rate, batch, architecture
+
     # experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test)
-    experiment_learn_rate(X_train, Y_train, X_val, Y_val, X_test, Y_test)
+    # experiment_learn_rate(X_train, Y_train, X_val, Y_val, X_test, Y_test)
+    experiment_batch_size(X_train, Y_train, X_val, Y_val, X_test, Y_test)
 
 
 if __name__ == "__main__":
