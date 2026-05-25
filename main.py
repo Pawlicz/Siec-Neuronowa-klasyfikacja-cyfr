@@ -170,6 +170,7 @@ def experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test):
     experiments_sig = []
     experiments_relu = []
     print("Sigmoida experiment")
+    print('Accuracy na zbiorze testowym: ')
     for layers in [[64, 64], [128, 64], [128, 32], [64, 32], [64, 16]]:
         model, history, history_val = run_experiment(
             layers, Sigmoid(), 0.5, 16,    # layers, function, lerning_r, batch
@@ -178,9 +179,10 @@ def experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test):
         experiments_sig.append({'label': f"{layers[0]}-{layers[1]}-Sig",
                                 'train': history, 'val': history_val})
         test_acc = model.accuracy(X_test, Y_test)
-        print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
+        print(f"{layers}:  {test_acc:.4f}")
 
     print("ReLu experiment")
+    print('Accuracy na zbiorze testowym: ')
     for layers in [[64, 64], [128, 64], [128, 32], [64, 32]]:
         model, history, history_val = run_experiment(
             layers, ReLu(), 0.5, 16,    # layers, function, lerning_r, batch
@@ -189,7 +191,7 @@ def experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test):
         experiments_relu.append({'label': f"{layers[0]}-{layers[1]}-ReLu",
                                 'train': history, 'val': history_val})
         test_acc = model.accuracy(X_test, Y_test)
-        print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
+        print(f"{layers}:  {test_acc:.4f}")
 
         plot_multi_learning_curves(experiments_sig, 'Architektury_sigmoid.png',
                                    'Architektury Sigmoid')
@@ -200,6 +202,7 @@ def experiment_architecture(X_train, Y_train, X_val, Y_val, X_test, Y_test):
 def experiment_learn_rate(X_train, Y_train, X_val, Y_val, X_test, Y_test):
     experiments = []
     print('Learning rate experiment')
+    print('Accuracy na zbiorze testowym: ')
     for learning_rate in [0.05, 0.3, 0.5, 0.6]:
         model, history, history_val = run_experiment(
             [64, 32], ReLu(), learning_rate, 16,
@@ -208,7 +211,7 @@ def experiment_learn_rate(X_train, Y_train, X_val, Y_val, X_test, Y_test):
         experiments.append({'label': f"{learning_rate}",
                             'train': history, 'val': history_val})
         test_acc = model.accuracy(X_test, Y_test)
-        print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
+        print(f"{learning_rate}:  {test_acc:.4f}")
         plot_multi_learning_curves(experiments, 'Learning_rate.png',
                                    'Learning Rate')
 
@@ -216,6 +219,7 @@ def experiment_learn_rate(X_train, Y_train, X_val, Y_val, X_test, Y_test):
 def experiment_batch_size(X_train, Y_train, X_val, Y_val, X_test, Y_test):
     experiments = []
     print('Batch size experiment')
+    print('Accuracy na zbiorze testowym: ')
     for batch_size in [6, 7, 16, 32, 128, 256]:
         model, history, history_val = run_experiment(
             [64, 32], ReLu(), 0.4, batch_size,
@@ -224,7 +228,7 @@ def experiment_batch_size(X_train, Y_train, X_val, Y_val, X_test, Y_test):
         experiments.append({'label': f"{batch_size}",
                             'train': history, 'val': history_val})
         test_acc = model.accuracy(X_test, Y_test)
-        print(f"Accuracy na zbiorze testowym: {test_acc:.4f}")
+        print(f"{batch_size}:  {test_acc:.4f}")
         plot_multi_learning_curves(experiments, 'Batch_size.png',
                                    'Batch size')
 
